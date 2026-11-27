@@ -1599,6 +1599,84 @@
     .hidden {
       display: none !important;
     }
+
+/* === MODALITÀ FOCUS (SCHERMO PULITO) === */
+#btn-exit-focus {
+  display: none;
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 18px;
+  background: #FFFFFF;
+  color: #222222;
+  border: 2px solid #D6D3C4;
+  border-radius: 12px;
+  font-family: 'Lexend', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  align-items: center;
+  gap: 8px;
+}
+
+#btn-exit-focus:hover,
+#btn-exit-focus:focus-visible {
+  border-color: #1D4ED8;
+  background: #FAF8F0;
+  outline: none;
+}
+
+/* Mostra il tasto di uscita quando Focus è attivo */
+body.focus-mode #btn-exit-focus {
+  display: inline-flex;
+}
+
+/* Nasconde intestazione, regolazioni in alto, barra di navigazione e footer */
+/* Nota: se vuoi lasciare visibili le 5 modalità in alto, rimuovi "nav," qui sotto */
+body.focus-mode header,
+body.focus-mode nav,
+body.focus-mode footer,
+body.focus-mode .top-bar,
+body.focus-mode .settings-bar,
+body.focus-mode .controls-bar,
+body.focus-mode .app-header {
+  display: none !important;
+}
+
+/* Centra l'esercizio e lascia respiro attorno */
+body.focus-mode main {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 76px 24px 48px; /* 76px in alto evita sovrapposizioni col tasto Mostra menu */
+}
+
+/* Distacca i blocchi interni per facilitare la lettura */
+body.focus-mode main .card {
+  padding: 32px;
+}
+
+body.focus-mode main section > *,
+body.focus-mode main .card > * {
+  margin-bottom: 24px;
+}
+
+body.focus-mode main section > *:last-child,
+body.focus-mode main .card > *:last-child {
+  margin-bottom: 0;
+}
+
+body.focus-mode main p,
+body.focus-mode main h2,
+body.focus-mode main h3 {
+  line-height: 1.85;
+  letter-spacing: 0.04em;
+}
+
+    
   </style>
 </head>
 <body>
@@ -1606,6 +1684,15 @@
     <!-- =====================================================================
          HEADER: Titolo laboratorio + Impostazioni rapide accessibilità
          ===================================================================== -->
+
+    <button id="btn-focus-mode" type="button" class="toggle-btn" aria-pressed="false">
+  Focus: OFF
+</button>
+
+    <button id="btn-exit-focus" type="button" aria-label="Esci dalla modalità focus e mostra il menu">
+  ✕ Mostra menu
+</button>
+    
     <header class="app-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
@@ -4079,6 +4166,54 @@
       updateBadgesUI();
       renderWorkspace();
     })();
+
+    // === MODALITÀ FOCUS (SCHERMO PULITO) ===
+(function initFocusMode() {
+  const STORAGE_KEY = 'decilab_focus_mode';
+  const btnToggle = document.getElementById('btn-focus-mode');
+  const btnExit = document.getElementById('btn-exit-focus');
+
+  function applyFocusMode(enabled) {
+    document.body.classList.toggle('focus-mode', enabled);
+
+    if (btnToggle) {
+      btnToggle.setAttribute('aria-pressed', String(enabled));
+      btnToggle.textContent = enabled ? 'Focus: ON' : 'Focus: OFF';
+      btnToggle.classList.toggle('active', enabled);
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
+    } catch (e) {}
+  }
+
+  // Ripristina la preferenza salvata
+  let saved = false;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY) === '1';
+  } catch (e) {}
+  applyFocusMode(saved);
+
+  if (btnToggle) {
+    btnToggle.addEventListener('click', () => {
+      const isActive = document.body.classList.contains('focus-mode');
+      applyFocusMode(!isActive);
+    });
+  }
+
+  if (btnExit) {
+    btnExit.addEventListener('click', () => applyFocusMode(false));
+  }
+
+  // Permette di uscire anche premendo ESC da tastiera
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) {
+      applyFocusMode(false);
+    }
+  });
+})();
+
+    
   </script>
 </body>
 </html>
